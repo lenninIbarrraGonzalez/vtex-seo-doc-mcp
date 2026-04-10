@@ -1,0 +1,124 @@
+# Plan de trabajo: vtex-seo-docs-mcp
+
+Producto open source — base de conocimiento local de documentación VTEX SEO para Claude.
+Cada fase se commitea al completarse.
+
+---
+
+## Etapa 0 — Skills de calidad
+
+> Crear todos los skills ANTES de escribir código del MCP.
+
+- [ ] skill: `vtex-docs-mcp` — arquitectura y patrones del MCP
+- [ ] skill: `conventional-commits` — commits estructurados
+- [ ] skill: `typescript-cleancode` — calidad TypeScript / SOLID
+- [ ] skill: `mcp-unit-testing` — tests con Vitest para MCP servers
+- [ ] skill: `open-source-release` — checklist de release open source
+- [ ] skill: `mcp-security-review` — seguridad antes de publicar
+
+---
+
+## Etapa 0.5 — Inicialización del proyecto
+
+- [x] Crear carpeta `vtex-seo-docs-mcp/`
+- [x] `git init` + rama `main`
+- [x] `CLAUDE.md` con contexto del proyecto
+- [x] `plan/PLAN.md` con checkboxes
+- [ ] Commit inicial: `chore: init project with CLAUDE.md and plan`
+
+---
+
+## Etapa 1 — Scaffold
+
+- [ ] `package.json` con dependencias y scripts
+- [ ] `tsconfig.json` (strict, ES2022, Node16)
+- [ ] `.eslintrc.json` con reglas TypeScript
+- [ ] `.eslintignore`
+- [ ] `husky` + `lint-staged` pre-commit hook (ESLint)
+- [ ] `src/constants.ts` — URLs, secciones, límites
+- [ ] `src/types.ts` — interfaces TypeScript
+- [ ] Commit: `chore: scaffold project with ESLint and husky`
+
+---
+
+## Etapa 2 — Base de datos (`src/db.ts`)
+
+- [ ] `initDb()` — CREATE TABLE docs + FTS5 + triggers + índices
+- [ ] `upsertDoc()` + `getPageHash()` + `getPathByHash()`
+- [ ] `searchDocs()` con fallbacks OR/synonyms
+- [ ] `searchDocsBySection()` + `searchDocsByPathPrefix()`
+- [ ] `getPage()` + `getPageFuzzy()` + `getPageByPathKeywords()`
+- [ ] `listSections()` + `getStats()` + `getCacheMeta()` + `setCacheMeta()`
+- [ ] Tests `tests/db.test.ts` con cobertura ≥ 80%
+- [ ] Commit: `feat: implement SQLite FTS5 database layer`
+
+---
+
+## Etapa 3 — Crawler (`src/scraper.ts`)
+
+- [ ] BFS con Playwright headless
+- [ ] Extracción con cheerio (selector `main, article`)
+- [ ] Conversión HTML → Markdown con turndown
+- [ ] `cleanContent()` — eliminar breadcrumbs y footer VTEX
+- [ ] `urlToSection()` — mapear URL a sección
+- [ ] `contentHash()` — SHA-256 para deduplicación
+- [ ] Soporte `resume` — saltar URLs ya indexadas
+- [ ] `crawlDocs(maxDepth, maxPages, resume)`
+- [ ] Tests `tests/scraper.test.ts` — funciones puras
+- [ ] Commit: `feat: implement Playwright BFS crawler`
+
+---
+
+## Etapa 4 — Freshness checker (`src/checker.ts`)
+
+- [ ] `isStale(maxAgeDays)`
+- [ ] `startAutoRefreshDaemon(checkIntervalHours, maxAgeDays)`
+- [ ] Commit: `feat: implement cache freshness checker`
+
+---
+
+## Etapa 5 — Herramientas MCP
+
+- [ ] `src/tools/search.ts` — `vtex_seo_search_docs`, `vtex_seo_search_by_section`
+- [ ] `src/tools/pages.ts` — `vtex_seo_get_page`, `vtex_seo_list_sections`
+- [ ] `src/tools/stats.ts` — `vtex_seo_get_stats`
+- [ ] `src/tools/crawl.ts` — `vtex_seo_refresh_cache`
+- [ ] `src/index.ts` — McpServer + StdioServerTransport
+- [ ] CLI: subcomandos `serve | crawl | search | stats`
+- [ ] Commit: `feat: implement MCP server tools and entry point`
+
+---
+
+## Etapa 6 — Tests completos (cobertura ≥ 80%)
+
+- [ ] `vitest.config.ts` con thresholds de cobertura
+- [ ] `tests/tools/search.test.ts`
+- [ ] `tests/tools/pages.test.ts`
+- [ ] `tests/tools/stats.test.ts`
+- [ ] `tests/tools/crawl.test.ts` con mock de Playwright
+- [ ] `npm run test:coverage` pasa sin errores
+- [ ] Commit: `test: add unit tests with ≥80% coverage`
+
+---
+
+## Etapa 7 — Release open source
+
+- [ ] `npm run build` sin errores
+- [ ] `README.md` — badges, instalación, tools, configuración, ejemplos
+- [ ] `LICENSE` — MIT
+- [ ] `CONTRIBUTING.md`
+- [ ] `CHANGELOG.md`
+- [ ] Instalar Playwright browsers: `npx playwright install chromium`
+- [ ] Smoke test: crawl 20 páginas + búsqueda `"canonical URL"`
+- [ ] Registrar en `~/.claude/claude.json`
+- [ ] Commit: `docs: add README, LICENSE, CONTRIBUTING, CHANGELOG`
+
+---
+
+## Referencias
+
+| Archivo | Rol |
+|---------|-----|
+| `/home/satanas/Documentos/lg-mcp-docs/src/lg_docs_mcp/db.py` | Esquema FTS5 + búsqueda |
+| `/home/satanas/Documentos/lg-mcp-docs/src/lg_docs_mcp/scraper.py` | BFS + limpieza de contenido |
+| `/home/satanas/Documentos/lg-mcp-docs/src/lg_docs_mcp/server.py` | Patrón herramientas MCP |
