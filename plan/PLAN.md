@@ -42,14 +42,14 @@ Cada fase se commitea al completarse.
 
 ## Etapa 2 — Base de datos (`src/db.ts`)
 
-- [ ] `initDb()` — CREATE TABLE docs + FTS5 + triggers + índices
-- [ ] `upsertDoc()` + `getPageHash()` + `getPathByHash()`
-- [ ] `searchDocs()` con fallbacks OR/synonyms
-- [ ] `searchDocsBySection()` + `searchDocsByPathPrefix()`
-- [ ] `getPage()` + `getPageFuzzy()` + `getPageByPathKeywords()`
-- [ ] `listSections()` + `getStats()` + `getCacheMeta()` + `setCacheMeta()`
-- [ ] Tests `tests/db.test.ts` con cobertura ≥ 80%
-- [ ] Commit: `feat: implement SQLite FTS5 database layer`
+- [x] `initDb()` — CREATE TABLE docs + FTS5 + triggers + índices
+- [x] `upsertDoc()` + `getPageHash()` + `getPathByHash()`
+- [x] `searchDocs()` con fallbacks OR/synonyms
+- [x] `searchDocsBySection()` + `searchDocsByPathPrefix()`
+- [x] `getPage()` + `getPageFuzzy()` + `getPageByPathKeywords()`
+- [x] `listSections()` + `getStats()` + `getCacheMeta()` + `setCacheMeta()`
+- [x] Tests `tests/db.test.ts` con cobertura ≥ 80% (96.54% stmts, 100% fns)
+- [x] Commit: `feat(db): implement SQLite FTS5 database layer`
 
 ---
 
