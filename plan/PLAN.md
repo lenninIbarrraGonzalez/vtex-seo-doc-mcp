@@ -79,13 +79,13 @@ Cada fase se commitea al completarse.
 
 ## Etapa 5 — Herramientas MCP
 
-- [ ] `src/tools/search.ts` — `vtex_seo_search_docs`, `vtex_seo_search_by_section`
-- [ ] `src/tools/pages.ts` — `vtex_seo_get_page`, `vtex_seo_list_sections`
-- [ ] `src/tools/stats.ts` — `vtex_seo_get_stats`
-- [ ] `src/tools/crawl.ts` — `vtex_seo_refresh_cache`
-- [ ] `src/index.ts` — McpServer + StdioServerTransport
-- [ ] CLI: subcomandos `serve | crawl | search | stats`
-- [ ] Commit: `feat: implement MCP server tools and entry point`
+- [x] `src/tools/search.ts` — `vtex_seo_search_docs`, `vtex_seo_search_by_section`
+- [x] `src/tools/pages.ts` — `vtex_seo_get_page`, `vtex_seo_list_sections`
+- [x] `src/tools/stats.ts` — `vtex_seo_get_stats`
+- [x] `src/tools/crawl.ts` — `vtex_seo_refresh_cache`
+- [x] `src/index.ts` — McpServer + StdioServerTransport
+- [x] CLI: subcomandos `serve | crawl | search | stats`
+- [x] Commit: `feat(tools): implement MCP server tools and entry point`
 
 ---
 
