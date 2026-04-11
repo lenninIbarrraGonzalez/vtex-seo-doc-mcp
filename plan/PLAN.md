@@ -70,9 +70,10 @@ Cada fase se commitea al completarse.
 
 ## Etapa 4 — Freshness checker (`src/checker.ts`)
 
-- [ ] `isStale(maxAgeDays)`
-- [ ] `startAutoRefreshDaemon(checkIntervalHours, maxAgeDays)`
-- [ ] Commit: `feat: implement cache freshness checker`
+- [x] `isStale(maxAgeDays)`
+- [x] `runRefresh(maxDepth, maxPages)` — async, captura errores sin lanzar
+- [x] `startAutoRefreshDaemon(checkIntervalHours, maxAgeDays)`
+- [x] Commit: `feat(checker): implement cache freshness checker`
 
 ---
 
