@@ -9,12 +9,12 @@ Cada fase se commitea al completarse.
 
 > Crear todos los skills ANTES de escribir código del MCP.
 
-- [ ] skill: `vtex-docs-mcp` — arquitectura y patrones del MCP
-- [ ] skill: `conventional-commits` — commits estructurados
-- [ ] skill: `typescript-cleancode` — calidad TypeScript / SOLID
-- [ ] skill: `mcp-unit-testing` — tests con Vitest para MCP servers
-- [ ] skill: `open-source-release` — checklist de release open source
-- [ ] skill: `mcp-security-review` — seguridad antes de publicar
+- [x] skill: `vtex-docs-mcp` — arquitectura y patrones del MCP
+- [x] skill: `conventional-commits` — commits estructurados
+- [x] skill: `typescript-cleancode` — calidad TypeScript / SOLID
+- [x] skill: `mcp-unit-testing` — tests con Vitest para MCP servers
+- [x] skill: `open-source-release` — checklist de release open source
+- [x] skill: `mcp-security-review` — seguridad antes de publicar
 
 ---
 
@@ -24,20 +24,19 @@ Cada fase se commitea al completarse.
 - [x] `git init` + rama `main`
 - [x] `CLAUDE.md` con contexto del proyecto
 - [x] `plan/PLAN.md` con checkboxes
-- [ ] Commit inicial: `chore: init project with CLAUDE.md and plan`
+- [x] Commit inicial: `chore: init project with CLAUDE.md and plan`
 
 ---
 
 ## Etapa 1 — Scaffold
 
-- [ ] `package.json` con dependencias y scripts
-- [ ] `tsconfig.json` (strict, ES2022, Node16)
-- [ ] `.eslintrc.json` con reglas TypeScript
-- [ ] `.eslintignore`
-- [ ] `husky` + `lint-staged` pre-commit hook (ESLint)
-- [ ] `src/constants.ts` — URLs, secciones, límites
-- [ ] `src/types.ts` — interfaces TypeScript
-- [ ] Commit: `chore: scaffold project with ESLint and husky`
+- [x] `package.json` con dependencias y scripts
+- [x] `tsconfig.json` (strict, ES2022, Node16)
+- [x] `eslint.config.js` con reglas TypeScript (flat config ESLint v9)
+- [x] `husky` + `lint-staged` pre-commit hook (ESLint)
+- [x] `src/constants.ts` — URLs, secciones, límites
+- [x] `src/types.ts` — interfaces TypeScript
+- [x] Commit: `chore: scaffold project with ESLint and husky`
 
 ---
 
