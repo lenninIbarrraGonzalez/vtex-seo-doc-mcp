@@ -55,16 +55,16 @@ Cada fase se commitea al completarse.
 
 ## Etapa 3 — Crawler (`src/scraper.ts`)
 
-- [ ] BFS con Playwright headless
-- [ ] Extracción con cheerio (selector `main, article`)
-- [ ] Conversión HTML → Markdown con turndown
-- [ ] `cleanContent()` — eliminar breadcrumbs y footer VTEX
-- [ ] `urlToSection()` — mapear URL a sección
-- [ ] `contentHash()` — SHA-256 para deduplicación
-- [ ] Soporte `resume` — saltar URLs ya indexadas
-- [ ] `crawlDocs(maxDepth, maxPages, resume)`
-- [ ] Tests `tests/scraper.test.ts` — funciones puras
-- [ ] Commit: `feat: implement Playwright BFS crawler`
+- [x] BFS con Playwright headless
+- [x] Extracción con cheerio (selector `main, article`)
+- [x] Conversión HTML → Markdown con turndown
+- [x] `cleanContent()` — eliminar breadcrumbs y footer VTEX
+- [x] `urlToSection()` — mapear URL a sección
+- [x] `contentHash()` — SHA-256 para deduplicación
+- [x] Soporte `resume` — saltar URLs ya indexadas
+- [x] `crawlDocs(maxDepth, maxPages, resume)`
+- [x] Tests `tests/scraper.test.ts` — funciones puras (42 tests)
+- [x] Commit: `feat(scraper): implement Playwright BFS crawler`
 
 ---
 
