@@ -74,17 +74,20 @@ export function startAutoRefreshDaemon(
   maxDepth: number = DEFAULT_MAX_DEPTH,
   maxPages: number = DEFAULT_MAX_PAGES,
 ): ReturnType<typeof setInterval> {
+  let isRefreshing = false;
+
   const check = (): void => {
-    if (isStale(maxAgeDays)) {
-      console.error('[checker] Cache is stale — triggering refresh');
-      void runRefresh(maxDepth, maxPages).then((result) => {
-        if (result.status === 'success') {
-          console.error(
-            `[checker] Refresh complete — saved=${result.saved} skipped=${result.skipped}`,
-          );
-        }
-      });
-    }
+    if (isRefreshing || !isStale(maxAgeDays)) return;
+    console.error('[checker] Cache is stale — triggering refresh');
+    isRefreshing = true;
+    void runRefresh(maxDepth, maxPages).then((result) => {
+      isRefreshing = false;
+      if (result.status === 'success') {
+        console.error(
+          `[checker] Refresh complete — saved=${result.saved} skipped=${result.skipped}`,
+        );
+      }
+    });
   };
 
   // Run once immediately, then on each interval

@@ -124,8 +124,9 @@ function _createSchema(db: Database.Database): void {
       value TEXT
     );
 
-    CREATE INDEX IF NOT EXISTS idx_docs_path    ON docs(path);
-    CREATE INDEX IF NOT EXISTS idx_docs_section ON docs(section);
+    CREATE INDEX IF NOT EXISTS idx_docs_path         ON docs(path);
+    CREATE INDEX IF NOT EXISTS idx_docs_section      ON docs(section);
+    CREATE INDEX IF NOT EXISTS idx_docs_content_hash ON docs(content_hash);
   `);
 }
 
@@ -207,7 +208,7 @@ export function getPathByHash(contentHash: string): string | null {
 // FTS5 query helpers
 // ---------------------------------------------------------------------------
 
-const FTS_SPECIAL_CHARS = new Set(['.', '-', '/', '(', ')']);
+const FTS_SPECIAL_CHARS = new Set(['.', '-', '/', '(', ')', '*', '&', '|', ':']);
 
 /**
  * Quote individual tokens that contain FTS5 special characters.
@@ -486,8 +487,7 @@ export function getPageFuzzy(fragment: string): DocRow | null {
 
 const PATH_STOPWORDS = new Set([
   'the', 'this', 'that', 'and', 'for', 'not', 'does', 'with',
-  'page', 'from', 'your', 'exist', 'using', 'into', 'have',
-  'docs', 'guides', 'help', 'tutorial', 'article', 'get', 'set',
+  'from', 'your', 'exist', 'using', 'into', 'have',
 ]);
 
 /**

@@ -127,7 +127,7 @@ export function normalizeUrl(raw: string): string {
     u.hash = '';
     return u.toString();
   } catch {
-    return raw.split('#')[0] ?? raw;
+    return /^[^?#]+/.exec(raw)?.[0] ?? raw;
   }
 }
 

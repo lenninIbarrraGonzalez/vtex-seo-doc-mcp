@@ -321,4 +321,9 @@ describe('normalizeUrl', () => {
     const result = normalizeUrl('not-a-url#fragment');
     expect(result).toBe('not-a-url');
   });
+
+  it('handles an invalid URL with both query string and fragment', () => {
+    const result = normalizeUrl('not-a-url?query=value#hash');
+    expect(result).toBe('not-a-url');
+  });
 });

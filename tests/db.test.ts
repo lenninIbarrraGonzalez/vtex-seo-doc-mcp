@@ -202,6 +202,22 @@ describe('sanitizeFtsQuery', () => {
   it('handles empty string', () => {
     expect(sanitizeFtsQuery('')).toBe('');
   });
+
+  it('quotes tokens with colon (FTS5 column filter syntax)', () => {
+    expect(sanitizeFtsQuery('canonical:url')).toBe('"canonical:url"');
+  });
+
+  it('quotes tokens with ampersand', () => {
+    expect(sanitizeFtsQuery('open&graph')).toBe('"open&graph"');
+  });
+
+  it('quotes tokens with pipe', () => {
+    expect(sanitizeFtsQuery('hreflang|canonical')).toBe('"hreflang|canonical"');
+  });
+
+  it('quotes tokens with mid-token asterisk', () => {
+    expect(sanitizeFtsQuery('can*onical')).toBe('"can*onical"');
+  });
 });
 
 // ---------------------------------------------------------------------------
