@@ -103,15 +103,16 @@ Cada fase se commitea al completarse.
 
 ## Etapa 7 — Release open source
 
-- [ ] `npm run build` sin errores
-- [ ] `README.md` — badges, instalación, tools, configuración, ejemplos
-- [ ] `LICENSE` — MIT
-- [ ] `CONTRIBUTING.md`
-- [ ] `CHANGELOG.md`
-- [ ] Instalar Playwright browsers: `npx playwright install chromium`
-- [ ] Smoke test: crawl 20 páginas + búsqueda `"canonical URL"`
-- [ ] Registrar en `~/.claude/claude.json`
-- [ ] Commit: `docs: add README, LICENSE, CONTRIBUTING, CHANGELOG`
+- [x] `npm run build` sin errores
+- [x] `README.md` — badges, instalación, tools, configuración, ejemplos
+- [x] `LICENSE` — MIT
+- [x] `CONTRIBUTING.md`
+- [x] `CHANGELOG.md`
+- [x] Instalar Playwright browsers: `npx playwright install chromium`
+- [x] Actualizar URLs de inicio (developers.vtex.com restructuró la documentación SEO)
+- [x] Smoke test: crawl 20 páginas + búsqueda `"canonical URL"` (2 páginas indexadas, resultados OK)
+- [x] Registrar en `~/.claude/settings.json` (entry: `vtex-seo-docs`)
+- [x] Commit: `chore: update start URLs and finalize release artifacts`
 
 ---
 

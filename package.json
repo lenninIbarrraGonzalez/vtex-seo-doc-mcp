@@ -2,13 +2,23 @@
   "name": "vtex-seo-docs-mcp",
   "version": "1.0.0",
   "description": "MCP server that indexes VTEX SEO documentation locally in SQLite FTS5",
-  "keywords": ["vtex", "seo", "mcp", "documentation", "sqlite", "fts5"],
+  "keywords": ["vtex", "seo", "mcp", "documentation", "sqlite", "fts5", "claude", "model-context-protocol"],
   "license": "MIT",
+  "author": "vtex-seo-docs-mcp contributors",
+  "homepage": "https://github.com/vtex-seo-docs-mcp/vtex-seo-docs-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vtex-seo-docs-mcp/vtex-seo-docs-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/vtex-seo-docs-mcp/vtex-seo-docs-mcp/issues"
+  },
   "type": "module",
   "main": "dist/index.js",
   "bin": {
     "vtex-seo-docs-mcp": "dist/index.js"
   },
+  "files": ["dist/", "README.md", "LICENSE", "CHANGELOG.md"],
   "scripts": {
     "build": "tsc --project tsconfig.json",
     "dev": "tsx watch src/index.ts",
@@ -17,7 +27,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "prepare": "husky"
+    "prepare": "husky",
+    "prepublishOnly": "npm run lint && npm run test:coverage && npm run build"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.10.2",

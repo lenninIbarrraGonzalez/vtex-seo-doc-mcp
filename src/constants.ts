@@ -12,14 +12,17 @@ export const MAX_SEARCH_LIMIT = 50;
 
 export const START_URLS: string[] =
   process.env['VTEX_SEO_START_URLS']?.split(',').map((u) => u.trim()) ?? [
-    'https://developers.vtex.com/docs/guides/seo',
-    'https://help.vtex.com/en/tutorial/seo',
+    'https://developers.vtex.com/docs/guides/storefront-seo',
+    'https://developers.vtex.com/docs/guides/faststore/seo-overview',
   ];
 
 export const URL_PATTERNS: string[] =
   process.env['VTEX_SEO_URL_PATTERNS']?.split(',').map((p) => p.trim()) ?? [
-    '*developers.vtex.com/docs/guides/seo*',
-    '*help.vtex.com/en/tutorial/seo*',
+    '*developers.vtex.com/docs/guides/storefront-seo*',
+    '*developers.vtex.com/docs/guides/faststore/seo*',
+    '*developers.vtex.com/docs/guides/*seo*',
+    '*developers.vtex.com/docs/guides/*canonical*',
+    '*developers.vtex.com/docs/guides/*sitemap*',
   ];
 
 export const CONTENT_SELECTOR =

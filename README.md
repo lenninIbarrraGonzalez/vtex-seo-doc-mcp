@@ -1,10 +1,15 @@
 # vtex-seo-docs-mcp
 
+[![npm](https://img.shields.io/npm/v/vtex-seo-docs-mcp)](https://www.npmjs.com/package/vtex-seo-docs-mcp)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Node.js >=18](https://img.shields.io/badge/node-%3E%3D18-brightgreen)](https://nodejs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue)](https://www.typescriptlang.org/)
+
 MCP server that indexes VTEX SEO documentation locally in SQLite FTS5, allowing Claude to query docs without accessing the web on every request.
 
 ## What it does
 
-- Crawls `developers.vtex.com/docs/guides/seo` and `help.vtex.com/en/tutorial/seo` using a headless Playwright browser
+- Crawls `developers.vtex.com/docs/guides/storefront-seo` and `developers.vtex.com/docs/guides/faststore/seo-overview` using a headless Playwright browser
 - Stores pages as Markdown in a local SQLite database with full-text search (FTS5)
 - Exposes 6 MCP tools so Claude can search, retrieve, and inspect the cached docs
 - Automatically detects stale cache and re-crawls in the background
