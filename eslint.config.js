@@ -13,7 +13,7 @@ export default [
       parser: tsparser,
       parserOptions: {
         projectService: {
-          allowDefaultProject: ['tests/*.ts'],
+          allowDefaultProject: ['tests/*.ts', 'tests/tools/*.ts'],
           defaultProject: './tsconfig.test.json',
         },
         tsconfigRootDir: import.meta.dirname,

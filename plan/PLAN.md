@@ -91,13 +91,13 @@ Cada fase se commitea al completarse.
 
 ## Etapa 6 — Tests completos (cobertura ≥ 80%)
 
-- [ ] `vitest.config.ts` con thresholds de cobertura
-- [ ] `tests/tools/search.test.ts`
-- [ ] `tests/tools/pages.test.ts`
-- [ ] `tests/tools/stats.test.ts`
-- [ ] `tests/tools/crawl.test.ts` con mock de Playwright
-- [ ] `npm run test:coverage` pasa sin errores
-- [ ] Commit: `test: add unit tests with ≥80% coverage`
+- [x] `vitest.config.ts` con thresholds de cobertura
+- [x] `tests/tools/search.test.ts`
+- [x] `tests/tools/pages.test.ts`
+- [x] `tests/tools/stats.test.ts`
+- [x] `tests/tools/crawl.test.ts` con mock de scraper
+- [x] `npm run test:coverage` pasa sin errores (84.37% stmts, 92.85% branches, 93.75% fns)
+- [x] Commit: `test: add unit tests with ≥80% coverage`
 
 ---
 
