@@ -9,7 +9,9 @@ MCP server that indexes VTEX SEO documentation locally in SQLite FTS5, allowing 
 
 ## What it does
 
-- Crawls `developers.vtex.com/docs/guides/storefront-seo` and `developers.vtex.com/docs/guides/faststore/seo-overview` using a headless Playwright browser
+- Crawls multiple VTEX SEO documentation sections using a headless Playwright browser:
+  - `developers.vtex.com` — storefront SEO, FastStore, sitemap, robots.txt, URL redirects, hreflang, cross-border stores, structured data, performance
+  - `help.vtex.com` — SEO admin tutorials, Google Search Console tracking, structured data, meta tags
 - Stores pages as Markdown in a local SQLite database with full-text search (FTS5)
 - Exposes 6 MCP tools so Claude can search, retrieve, and inspect the cached docs
 - Automatically detects stale cache and re-crawls in the background
@@ -29,7 +31,7 @@ npx playwright install chromium
 Or run from source:
 
 ```bash
-git clone <repo>
+git clone https://github.com/lenninIbarrraGonzalez/vtex-seo-doc-mcp.git
 cd vtex-seo-docs-mcp
 npm install
 npx playwright install chromium
@@ -82,6 +84,8 @@ Full-text search across all indexed VTEX SEO docs.
 - `canonical URL configuration`
 - `"structured data" schema`
 - `sitemap*`
+
+When no exact FTS5 match is found, the tool automatically expands the query using OR logic or synonym expansion. In `markdown` format a note is appended to the response; in `json` format the field `_fallback_strategy` indicates which strategy was used (`"or"`, `"synonyms"`, or absent for exact match).
 
 ---
 
@@ -137,6 +141,8 @@ Trigger a manual crawl to refresh the documentation cache.
 | `max_pages` | number | 2000 | Maximum pages to crawl |
 | `resume` | boolean | false | Skip pages already in DB |
 
+A 30-minute cooldown is enforced between manual refresh calls. If called within the cooldown window, the response returns `status: "cooldown"` with a `retry_after_seconds` field instead of starting a new crawl.
+
 ## CLI commands
 
 ```bash
@@ -154,6 +160,7 @@ node dist/index.js stats           # show database stats
 | `VTEX_SEO_START_URLS` | VTEX SEO pages | Comma-separated crawl start URLs |
 | `VTEX_SEO_URL_PATTERNS` | VTEX SEO patterns | Glob patterns for allowed URLs |
 | `VTEX_SEO_CONTENT_SELECTOR` | `main, article, [role="main"]` | CSS selector for page content |
+| `VTEX_SEO_CRAWL_DELAY_MS` | `500` | Milliseconds to wait between page requests during a crawl |
 
 ## Development
 

@@ -4,14 +4,14 @@
   "description": "MCP server that indexes VTEX SEO documentation locally in SQLite FTS5",
   "keywords": ["vtex", "seo", "mcp", "documentation", "sqlite", "fts5", "claude", "model-context-protocol"],
   "license": "MIT",
-  "author": "vtex-seo-docs-mcp contributors",
-  "homepage": "https://github.com/vtex-seo-docs-mcp/vtex-seo-docs-mcp#readme",
+  "author": "Lennin Ibarra González",
+  "homepage": "https://github.com/lenninIbarrraGonzalez/vtex-seo-doc-mcp#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/vtex-seo-docs-mcp/vtex-seo-docs-mcp.git"
+    "url": "https://github.com/lenninIbarrraGonzalez/vtex-seo-doc-mcp.git"
   },
   "bugs": {
-    "url": "https://github.com/vtex-seo-docs-mcp/vtex-seo-docs-mcp/issues"
+    "url": "https://github.com/lenninIbarrraGonzalez/vtex-seo-doc-mcp/issues"
   },
   "type": "module",
   "main": "dist/index.js",
