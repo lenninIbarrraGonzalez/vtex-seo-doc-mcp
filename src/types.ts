@@ -39,3 +39,11 @@ export interface CrawlStats {
   errors: number;
   durationMs: number;
 }
+
+/** Which fallback strategy resolved a search query, or null if exact match was used. */
+export type FallbackStrategy = 'or' | 'synonyms' | null;
+
+export interface SearchResponse {
+  results: SearchResult[];
+  strategy: FallbackStrategy;
+}

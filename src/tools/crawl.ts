@@ -1,7 +1,18 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 
-import { CHARACTER_LIMIT, DEFAULT_MAX_DEPTH, DEFAULT_MAX_PAGES } from '../constants.js';
+import { CHARACTER_LIMIT, CRAWL_COOLDOWN_MS, DEFAULT_MAX_DEPTH, DEFAULT_MAX_PAGES } from '../constants.js';
+
+// ---------------------------------------------------------------------------
+// In-process cooldown (prevents accidental concurrent or rapid re-crawls)
+// ---------------------------------------------------------------------------
+
+let lastRefreshStartedAt: number | null = null;
+
+/** Reset the cooldown timer. Exposed for testing only. */
+export function resetRefreshCooldown(): void {
+  lastRefreshStartedAt = null;
+}
 
 // ---------------------------------------------------------------------------
 // Tool registration
@@ -47,6 +58,20 @@ export function registerCrawlTools(server: McpServer): void {
       },
     },
     async ({ max_depth, max_pages, resume }) => {
+      // Cooldown guard: reject requests that arrive too soon after the last crawl
+      const now = Date.now();
+      if (lastRefreshStartedAt !== null && now - lastRefreshStartedAt < CRAWL_COOLDOWN_MS) {
+        const retryAfterSeconds = Math.ceil((CRAWL_COOLDOWN_MS - (now - lastRefreshStartedAt)) / 1000);
+        const text = JSON.stringify({
+          status: 'cooldown',
+          message: 'A crawl was started recently. Please wait before refreshing again.',
+          retry_after_seconds: retryAfterSeconds,
+        });
+        return { content: [{ type: 'text' as const, text }] };
+      }
+
+      lastRefreshStartedAt = now;
+
       try {
         // Lazy import: avoids loading Playwright at MCP server startup
         const { crawlDocs } = await import('../scraper.js');

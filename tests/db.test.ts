@@ -311,6 +311,16 @@ describe('stripBoilerplate', () => {
   it('trims whitespace', () => {
     expect(stripBoilerplate('  # Title\n\nContent.  ')).toBe('# Title\n\nContent.');
   });
+
+  it('removes escaped CSS blocks from syntax-highlighting components', () => {
+    const input =
+      '\\[data-ch-theme="poimandres"\\] { --ch-t-colorScheme: dark; --ch-t-foreground: #a6accd }\n\n# Title\n\nContent.';
+    const result = stripBoilerplate(input);
+    expect(result).not.toContain('data-ch-theme');
+    expect(result).not.toContain('--ch-t-colorScheme');
+    expect(result).toContain('# Title');
+    expect(result).toContain('Content.');
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -321,41 +331,56 @@ describe('searchDocs', () => {
   beforeEach(() => seedDocs());
 
   it('finds a document by keyword in title', () => {
-    const results = searchDocs('Canonical');
-    expect(results.length).toBeGreaterThan(0);
-    expect(results[0]?.title).toBe('Canonical URL Guide');
+    const response = searchDocs('Canonical');
+    expect(response.results.length).toBeGreaterThan(0);
+    expect(response.results[0]?.title).toBe('Canonical URL Guide');
   });
 
   it('finds a document by keyword in content', () => {
-    const results = searchDocs('sitemap');
-    expect(results.some((r) => r.title === 'Sitemap Configuration')).toBe(true);
+    const response = searchDocs('sitemap');
+    expect(response.results.some((r) => r.title === 'Sitemap Configuration')).toBe(true);
   });
 
-  it('returns empty array for no match', () => {
-    expect(searchDocs('xyzzynonexistent12345')).toEqual([]);
+  it('returns empty results array for no match', () => {
+    const response = searchDocs('xyzzynonexistent12345');
+    expect(response.results).toEqual([]);
+    expect(response.strategy).toBeNull();
   });
 
   it('respects the limit parameter', () => {
-    const results = searchDocs('SEO', 1);
-    expect(results.length).toBeLessThanOrEqual(1);
+    const response = searchDocs('SEO', 1);
+    expect(response.results.length).toBeLessThanOrEqual(1);
   });
 
-  it('falls back to OR query for multi-term with no AND match', () => {
+  it('falls back to OR query for multi-term with no AND match and reports strategy', () => {
     // 'Canonical' AND 'xyzzynonexistent' won't match; OR fallback should find canonical
-    const results = searchDocs('Canonical xyzzynonexistent12345');
-    // May or may not find results depending on FTS behavior, but should not throw
-    expect(Array.isArray(results)).toBe(true);
+    const response = searchDocs('Canonical xyzzynonexistent12345');
+    // Should not throw regardless of results
+    expect(Array.isArray(response.results)).toBe(true);
+    // If results found via OR, strategy should be 'or'
+    if (response.results.length > 0) {
+      expect(response.strategy).toBe('or');
+    }
   });
 
   it('falls back to synonym expansion', () => {
     // 'canonical' has synonym 'canonicalization' — expansion should still find the canonical page
-    const results = searchDocs('canonical');
-    expect(results.some((r) => r.path.includes('canonical'))).toBe(true);
+    const response = searchDocs('canonical');
+    expect(response.results.some((r) => r.path.includes('canonical'))).toBe(true);
   });
 
-  it('returns SearchResult shape', () => {
-    const results = searchDocs('SEO');
-    for (const r of results) {
+  it('returns null strategy for exact match', () => {
+    const response = searchDocs('Canonical URL Guide');
+    expect(response.results.length).toBeGreaterThan(0);
+    expect(response.strategy).toBeNull();
+  });
+
+  it('returns SearchResponse with results and strategy fields', () => {
+    const response = searchDocs('SEO');
+    expect(response).toHaveProperty('results');
+    expect(response).toHaveProperty('strategy');
+    expect(Array.isArray(response.results)).toBe(true);
+    for (const r of response.results) {
       expect(r).toHaveProperty('url');
       expect(r).toHaveProperty('path');
       expect(r).toHaveProperty('title');
@@ -373,19 +398,20 @@ describe('searchDocsBySection', () => {
   beforeEach(() => seedDocs());
 
   it('filters results by section', () => {
-    const results = searchDocsBySection('SEO', 'help');
-    expect(results.every((r) => r.section === 'help')).toBe(true);
+    const response = searchDocsBySection('SEO', 'help');
+    expect(response.results.every((r) => r.section === 'help')).toBe(true);
   });
 
-  it('returns empty array when section has no matching docs', () => {
-    const results = searchDocsBySection('canonical', 'help');
-    expect(results).toEqual([]);
+  it('returns empty results array when section has no matching docs', () => {
+    const response = searchDocsBySection('canonical', 'help');
+    expect(response.results).toEqual([]);
+    expect(response.strategy).toBeNull();
   });
 
   it('returns docs from developers section', () => {
-    const results = searchDocsBySection('canonical', 'developers');
-    expect(results.length).toBeGreaterThan(0);
-    expect(results[0]?.section).toBe('developers');
+    const response = searchDocsBySection('canonical', 'developers');
+    expect(response.results.length).toBeGreaterThan(0);
+    expect(response.results[0]?.section).toBe('developers');
   });
 });
 
@@ -397,12 +423,14 @@ describe('searchDocsByPathPrefix', () => {
   beforeEach(() => seedDocs());
 
   it('filters results by path prefix', () => {
-    const results = searchDocsByPathPrefix('SEO', '/docs/guides');
-    expect(results.every((r) => r.path.startsWith('/docs/guides/'))).toBe(true);
+    const response = searchDocsByPathPrefix('SEO', '/docs/guides');
+    expect(response.results.every((r) => r.path.startsWith('/docs/guides/'))).toBe(true);
   });
 
-  it('returns empty array when prefix has no matching docs', () => {
-    expect(searchDocsByPathPrefix('sitemap', '/en/no-such-prefix')).toEqual([]);
+  it('returns empty results array when prefix has no matching docs', () => {
+    const response = searchDocsByPathPrefix('sitemap', '/en/no-such-prefix');
+    expect(response.results).toEqual([]);
+    expect(response.strategy).toBeNull();
   });
 });
 

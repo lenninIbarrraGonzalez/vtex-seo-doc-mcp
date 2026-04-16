@@ -5,6 +5,7 @@ import TurndownService from 'turndown';
 
 import {
   CONTENT_SELECTOR,
+  CRAWL_DELAY_MS,
   DEFAULT_MAX_DEPTH,
   DEFAULT_MAX_PAGES,
   START_URLS,
@@ -25,6 +26,15 @@ import type { CrawlStats, Section } from './types.js';
 // ---------------------------------------------------------------------------
 
 const _td = new TurndownService({ headingStyle: 'atx', codeBlockStyle: 'fenced' });
+
+// ---------------------------------------------------------------------------
+// Internal helpers
+// ---------------------------------------------------------------------------
+
+/** Pause execution for the given number of milliseconds. */
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 // ---------------------------------------------------------------------------
 // Pure utility functions (testable without Playwright)
@@ -59,15 +69,24 @@ export function urlToSection(url: string): Section | null {
   }
 }
 
-/** Return the text of the first H1 heading in a markdown string. */
-export function extractTitle(markdown: string): string {
-  for (const line of markdown.split('\n')) {
-    const trimmed = line.trim();
-    if (trimmed.startsWith('# ')) {
-      return trimmed.slice(2).trim();
-    }
-  }
-  return '';
+/**
+ * Extract the page title from raw HTML, trying in order:
+ * 1. First <h1> element text
+ * 2. <meta property="og:title"> content
+ * 3. First segment of <title> (before the first "|" or "–")
+ *
+ * Operating on HTML (via cheerio) before Turndown conversion is more reliable
+ * than parsing the resulting Markdown, because VTEX docs render titles in
+ * plain text rather than as Markdown H1 headings.
+ */
+export function extractTitle(html: string): string {
+  const $ = cheerio.load(html);
+  const h1 = $('h1').first().text().trim();
+  if (h1) return h1;
+  const ogTitle = $('meta[property="og:title"]').attr('content')?.trim() ?? '';
+  if (ogTitle) return ogTitle;
+  const rawPageTitle = $('title').first().text().trim();
+  return rawPageTitle.split(/[|–—]/)[0]?.trim() ?? '';
 }
 
 /**
@@ -89,11 +108,15 @@ export function htmlToMarkdown(html: string): string {
  * Extract the main content element from a full HTML page and convert it to Markdown.
  * Uses CONTENT_SELECTOR to locate the content element (e.g. "main, article").
  * Returns an empty string if no matching element is found.
+ *
+ * Removes <style>, <script>, <noscript>, and aria-hidden elements before the
+ * Turndown conversion to prevent CSS/JS from leaking into the Markdown output.
  */
 export function extractContent(pageHtml: string): string {
   const $ = cheerio.load(pageHtml);
   const el = $(CONTENT_SELECTOR).first();
   if (el.length === 0) return '';
+  el.find('style, script, noscript, [aria-hidden="true"]').remove();
   const html = $.html(el) ?? '';
   if (!html.trim()) return '';
   return htmlToMarkdown(html);
@@ -196,7 +219,7 @@ export async function crawlDocs(
       let page: Awaited<ReturnType<typeof context.newPage>> | null = null;
       try {
         page = await context.newPage();
-        await page.goto(url, { waitUntil: 'networkidle', timeout: 30_000 });
+        await page.goto(url, { waitUntil: 'networkidle', timeout: 60_000 });
 
         const html = await page.content();
         const docPath = urlToPath(url);
@@ -218,7 +241,7 @@ export async function crawlDocs(
             if (duplicatePath !== null && duplicatePath !== docPath) {
               skipped++;
             } else {
-              const title = extractTitle(cleaned);
+              const title = extractTitle(html);
               const section = urlToSection(url);
               upsertDoc(url, docPath, section, title, cleaned, hash);
               saved++;
@@ -253,6 +276,11 @@ export async function crawlDocs(
         if (page !== null) {
           await page.close().catch(() => undefined);
         }
+      }
+
+      // Rate limiting: pause between requests to avoid hammering the server
+      if (CRAWL_DELAY_MS > 0) {
+        await sleep(CRAWL_DELAY_MS);
       }
 
       const processed = saved + skipped + errors;

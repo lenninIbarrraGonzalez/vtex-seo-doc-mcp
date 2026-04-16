@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { CHARACTER_LIMIT, DEFAULT_SEARCH_LIMIT, MAX_SEARCH_LIMIT } from '../constants.js';
 import { getStats, searchDocs, searchDocsBySection } from '../db.js';
-import type { SearchResult } from '../types.js';
+import type { FallbackStrategy, SearchResult } from '../types.js';
 
 // ---------------------------------------------------------------------------
 // Formatting helpers
@@ -14,9 +14,17 @@ function formatResultsMarkdown(
   query: string,
   offset: number,
   hasMore: boolean,
+  strategy: FallbackStrategy,
 ): string {
   const lines: string[] = [`# Search Results: '${query}'`, ''];
   lines.push(`Showing ${results.length} result(s) (offset=${offset}, has_more=${hasMore})`);
+  if (strategy === 'or') {
+    lines.push('');
+    lines.push('> _Note: no exact match found — results from OR-expanded query._');
+  } else if (strategy === 'synonyms') {
+    lines.push('');
+    lines.push('> _Note: no exact match found — results from synonym-expanded query._');
+  }
   lines.push('');
   for (const r of results) {
     lines.push(`## ${r.title || '(no title)'} — \`${r.path}\``);
@@ -33,11 +41,18 @@ function buildSearchResponse(
   offset: number,
   hasMore: boolean,
   responseFormat: 'markdown' | 'json',
+  strategy: FallbackStrategy,
 ): string {
   if (responseFormat === 'json') {
-    return JSON.stringify({ results, count: results.length, offset, has_more: hasMore });
+    return JSON.stringify({
+      results,
+      count: results.length,
+      offset,
+      has_more: hasMore,
+      ...(strategy !== null ? { _fallback_strategy: strategy } : {}),
+    });
   }
-  return formatResultsMarkdown(results, query, offset, hasMore);
+  return formatResultsMarkdown(results, query, offset, hasMore, strategy);
 }
 
 function buildNoResultsResponse(
@@ -99,9 +114,9 @@ export function registerSearchTools(server: McpServer): void {
       },
     },
     ({ query, limit, offset, response_format }) => {
-      const raw = searchDocs(query, limit + offset + 1);
-      const page = raw.slice(offset, offset + limit);
-      const hasMore = raw.length > limit + offset;
+      const response = searchDocs(query, limit + offset + 1);
+      const page = response.results.slice(offset, offset + limit);
+      const hasMore = response.results.length > limit + offset;
 
       let text: string;
       if (page.length === 0) {
@@ -112,7 +127,7 @@ export function registerSearchTools(server: McpServer): void {
             : `No results for '${query}'. Try a different search term or broaden your query.`;
         text = buildNoResultsResponse(query, hint, offset, response_format);
       } else {
-        text = buildSearchResponse(page, query, offset, hasMore, response_format);
+        text = buildSearchResponse(page, query, offset, hasMore, response_format, response.strategy);
       }
 
       return { content: [{ type: 'text' as const, text: text.slice(0, CHARACTER_LIMIT) }] };
@@ -161,16 +176,16 @@ export function registerSearchTools(server: McpServer): void {
       },
     },
     ({ section, query, limit, offset, response_format }) => {
-      const raw = searchDocsBySection(query, section, limit + offset + 1);
-      const page = raw.slice(offset, offset + limit);
-      const hasMore = raw.length > limit + offset;
+      const response = searchDocsBySection(query, section, limit + offset + 1);
+      const page = response.results.slice(offset, offset + limit);
+      const hasMore = response.results.length > limit + offset;
 
       let text: string;
       if (page.length === 0) {
         const hint = `No results for '${query}' in section '${section}'. Try a different search term or broaden your query.`;
         text = buildNoResultsResponse(query, hint, offset, response_format);
       } else {
-        text = buildSearchResponse(page, query, offset, hasMore, response_format);
+        text = buildSearchResponse(page, query, offset, hasMore, response_format, response.strategy);
       }
 
       return { content: [{ type: 'text' as const, text: text.slice(0, CHARACTER_LIMIT) }] };

@@ -4,7 +4,7 @@ import nodePath from 'node:path';
 import Database from 'better-sqlite3';
 
 import { DB_PATH, SECTIONS } from './constants.js';
-import type { DocRow, SearchResult, SectionRow, StatsResult } from './types.js';
+import type { DocRow, SearchResponse, SearchResult, SectionRow, StatsResult } from './types.js';
 
 // ---------------------------------------------------------------------------
 // Internal DB row shapes (snake_case from SQLite columns)
@@ -262,7 +262,7 @@ const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   image: ['image-optimization', 'alt-text'],
   link: ['internal-links', 'anchor-text'],
   url: ['url-structure', 'friendly-url', 'slug'],
-  hreflang: ['international-seo', 'multilingual'],
+  hreflang: ['alternate', 'alternates', 'international-seo', 'multilingual'],
   indexing: ['crawling', 'noindex', 'crawl-budget'],
   speed: ['performance', 'page-speed', 'cwv'],
   mobile: ['responsive', 'mobile-friendly'],
@@ -361,32 +361,33 @@ function runSearchWithFallbacks(
   query: string,
   limit: number,
   runQuery: (ftsQuery: string) => RawSearchRow[],
-): SearchResult[] {
+): SearchResponse {
   const sanitized = sanitizeFtsQuery(query);
 
   let results = dedupe(runQuery(sanitized), limit);
-  if (results.length > 0) return results;
+  if (results.length > 0) return { results, strategy: null };
 
   const orQuery = makeOrQuery(sanitized);
   if (orQuery !== null) {
     results = dedupe(runQuery(orQuery), limit);
-    if (results.length > 0) return results;
+    if (results.length > 0) return { results, strategy: 'or' };
   }
 
   const synQuery = expandWithSynonyms(query);
   if (synQuery !== null) {
     try {
       results = dedupe(runQuery(synQuery), limit);
-      if (results.length > 0) return results;
+      if (results.length > 0) return { results, strategy: 'synonyms' };
     } catch {
       // ignore FTS5 parse errors from synonym expansion
     }
   }
 
-  return [];
+  return { results: [], strategy: null };
 }
 
-export function searchDocs(query: string, limit = 10): SearchResult[] {
+export function searchDocs(query: string, limit = 10): SearchResponse {
+  if (!query.trim()) return { results: [], strategy: null };
   const db = getDb();
   return runSearchWithFallbacks(query, limit, (ftsQuery) =>
     db.prepare(SEARCH_SQL).all(ftsQuery, limit * 3) as RawSearchRow[],
@@ -397,7 +398,8 @@ export function searchDocsBySection(
   query: string,
   section: string,
   limit = 10,
-): SearchResult[] {
+): SearchResponse {
+  if (!query.trim()) return { results: [], strategy: null };
   const db = getDb();
   return runSearchWithFallbacks(query, limit, (ftsQuery) =>
     db.prepare(SEARCH_BY_SECTION_SQL).all(ftsQuery, section, limit * 3) as RawSearchRow[],
@@ -408,7 +410,8 @@ export function searchDocsByPathPrefix(
   query: string,
   pathPrefix: string,
   limit = 10,
-): SearchResult[] {
+): SearchResponse {
+  if (!query.trim()) return { results: [], strategy: null };
   const db = getDb();
   const pathPattern = `${pathPrefix}/%`;
   return runSearchWithFallbacks(query, limit, (ftsQuery) =>
@@ -428,9 +431,14 @@ export function searchDocsByPathPrefix(
  * Strip VTEX breadcrumb navigation and footer from page content.
  *
  * Removes everything before the first H1 heading (breadcrumb lists),
- * and trailing sections like "Was this helpful?" or "Related articles".
+ * trailing sections like "Was this helpful?" or "Related articles",
+ * and any CSS blocks that escaped the HTML→Markdown conversion
+ * (e.g. `\[data-ch-theme="…"\] { … }` from syntax-highlighting components).
  */
 export function stripBoilerplate(content: string): string {
+  // Remove escaped CSS blocks from syntax-highlighting components
+  // e.g. \[data-ch-theme="poimandres"\] { --ch-t-colorScheme: dark; … }
+  content = content.replace(/\\\[data-[^\]]+\][^{]*\{[^}]*\}/gs, '');
   // Strip breadcrumbs (everything before first H1)
   const h1Match = /^# .+/m.exec(content);
   if (h1Match !== null && h1Match.index > 0) {

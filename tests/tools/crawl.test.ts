@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 
 import { closeDb, initDb } from '../../src/db.js';
-import { registerCrawlTools } from '../../src/tools/crawl.js';
+import { registerCrawlTools, resetRefreshCooldown } from '../../src/tools/crawl.js';
 
 // ---------------------------------------------------------------------------
 // Mock scraper module (dynamic import in crawl.ts handler)
@@ -52,6 +52,7 @@ describe('registerCrawlTools', () => {
   beforeEach(() => {
     initDb(':memory:');
     mockCrawlDocs.mockReset();
+    resetRefreshCooldown();
     const { get, server } = buildMockServer();
     registerCrawlTools(server);
     refreshCache = get('vtex_seo_refresh_cache');
@@ -123,6 +124,58 @@ describe('registerCrawlTools', () => {
 
       const result = await (refreshCache({ max_depth: 10, max_pages: 2_000, resume: false }) as Promise<ToolResult>);
       expect(result.content[0]?.text.length).toBeLessThanOrEqual(25_000);
+    });
+
+    describe('cooldown', () => {
+      it('returns status=cooldown when called again within the cooldown window', async () => {
+        mockCrawlDocs.mockResolvedValue({ saved: 1, skipped: 0, errors: 0, durationMs: 100 });
+
+        // First call — succeeds and starts the cooldown timer
+        await refreshCache({ max_depth: 5, max_pages: 100, resume: false });
+
+        // Immediate second call — should be rejected by cooldown
+        const result = await (refreshCache({ max_depth: 5, max_pages: 100, resume: false }) as Promise<ToolResult>);
+        const parsed = JSON.parse(result.content[0]?.text ?? '{}') as {
+          status: string;
+          retry_after_seconds: number;
+          message: string;
+        };
+
+        expect(parsed.status).toBe('cooldown');
+        expect(parsed.retry_after_seconds).toBeGreaterThan(0);
+        expect(parsed.message).toContain('wait');
+        // crawlDocs must NOT have been called a second time
+        expect(mockCrawlDocs).toHaveBeenCalledOnce();
+      });
+
+      it('does not block the first call', async () => {
+        mockCrawlDocs.mockResolvedValue({ saved: 5, skipped: 0, errors: 0, durationMs: 200 });
+
+        const result = await (refreshCache({ max_depth: 5, max_pages: 100, resume: false }) as Promise<ToolResult>);
+        const parsed = JSON.parse(result.content[0]?.text ?? '{}') as { status: string };
+
+        expect(parsed.status).toBe('success');
+        expect(mockCrawlDocs).toHaveBeenCalledOnce();
+      });
+
+      it('allows a call after cooldown period has elapsed', async () => {
+        mockCrawlDocs.mockResolvedValue({ saved: 1, skipped: 0, errors: 0, durationMs: 50 });
+
+        // Simulate a first call that happened before the cooldown window
+        vi.useFakeTimers();
+        await refreshCache({ max_depth: 5, max_pages: 100, resume: false });
+
+        // Advance time past the cooldown window (30 min + 1 ms)
+        vi.advanceTimersByTime(30 * 60 * 1_000 + 1);
+
+        const result = await (refreshCache({ max_depth: 5, max_pages: 100, resume: false }) as Promise<ToolResult>);
+        const parsed = JSON.parse(result.content[0]?.text ?? '{}') as { status: string };
+
+        expect(parsed.status).toBe('success');
+        expect(mockCrawlDocs).toHaveBeenCalledTimes(2);
+
+        vi.useRealTimers();
+      });
     });
   });
 });

@@ -105,24 +105,33 @@ describe('urlToSection', () => {
 // ---------------------------------------------------------------------------
 
 describe('extractTitle', () => {
-  it('extracts the first H1 heading', () => {
-    const md = '# Canonical URL\n\nSome content here.';
-    expect(extractTitle(md)).toBe('Canonical URL');
+  it('extracts the first H1 element from HTML', () => {
+    const html = '<html><body><h1>Canonical URL</h1><p>Some content here.</p></body></html>';
+    expect(extractTitle(html)).toBe('Canonical URL');
   });
 
-  it('ignores H2 and H3 before an H1', () => {
-    const md = '## Not a title\n### Also not\n# Real Title\n\nContent';
-    expect(extractTitle(md)).toBe('Real Title');
+  it('ignores H2 and H3 and returns the H1 text', () => {
+    const html = '<html><body><h2>Not a title</h2><h3>Also not</h3><h1>Real Title</h1><p>Content</p></body></html>';
+    expect(extractTitle(html)).toBe('Real Title');
   });
 
-  it('returns empty string when no H1 is present', () => {
-    const md = '## Only an H2\n\nSome content.';
-    expect(extractTitle(md)).toBe('');
+  it('falls back to og:title when no H1 is present', () => {
+    const html = '<html><head><meta property="og:title" content="OG Title"></head><body><h2>Only an H2</h2></body></html>';
+    expect(extractTitle(html)).toBe('OG Title');
+  });
+
+  it('falls back to <title> first segment when no H1 or og:title', () => {
+    const html = '<html><head><title>Page Title | VTEX</title></head><body><p>Content</p></body></html>';
+    expect(extractTitle(html)).toBe('Page Title');
   });
 
   it('trims surrounding whitespace from the title', () => {
-    const md = '#   Spaced Title   \n\nContent';
-    expect(extractTitle(md)).toBe('Spaced Title');
+    const html = '<html><body><h1>  Spaced Title  </h1></body></html>';
+    expect(extractTitle(html)).toBe('Spaced Title');
+  });
+
+  it('returns empty string when no title can be found', () => {
+    expect(extractTitle('<html><body><p>No title here</p></body></html>')).toBe('');
   });
 
   it('handles empty input', () => {
@@ -244,6 +253,36 @@ describe('extractContent', () => {
 
   it('returns empty string for empty HTML', () => {
     expect(extractContent('')).toBe('');
+  });
+
+  it('removes <style> tags before conversion to prevent CSS bleeding', () => {
+    const html = `
+      <html><body>
+        <main>
+          <style>.foo { color: red; }</style>
+          <h1>SEO Guide</h1>
+          <p>Content here.</p>
+        </main>
+      </body></html>
+    `;
+    const result = extractContent(html);
+    expect(result).not.toContain('.foo');
+    expect(result).not.toContain('color: red');
+    expect(result).toContain('SEO Guide');
+  });
+
+  it('removes <script> tags before conversion', () => {
+    const html = `
+      <html><body>
+        <main>
+          <script>var x = 1;</script>
+          <p>Clean content.</p>
+        </main>
+      </body></html>
+    `;
+    const result = extractContent(html);
+    expect(result).not.toContain('var x');
+    expect(result).toContain('Clean content.');
   });
 });
 
